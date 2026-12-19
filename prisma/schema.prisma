@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  VIEWER
+}
+
+enum DocumentVisibility {
+  PUBLIC
+  DEPT
+  RESTRICTED
+}
+
+model Workspace {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  workspaceId String   @db.ObjectId
+  email       String   @unique
+  name        String
+  role        Role
+  department  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Document {
+  id             String             @id @default(auto()) @map("_id") @db.ObjectId
+  workspaceId    String             @db.ObjectId
+  title          String
+  fileName       String
+  mimeType       String
+  visibility     DocumentVisibility
+  allowedRoles   Role[]
+  allowedUserIds String[]           @db.ObjectId
+  department     String?
+  createdById    String             @db.ObjectId
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+model DocChunk {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  workspaceId String   @db.ObjectId
+  documentId  String   @db.ObjectId
+  aclTags     String[]
+  content     String
+  chunkIndex  Int
+  createdAt   DateTime @default(now())
+}
+
+model SearchAuditLog {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  workspaceId String   @db.ObjectId
+  userId      String   @db.ObjectId
+  query       String
+  hitCount    Int
+  latencyMs   Int
+  createdAt   DateTime @default(now())
+}
